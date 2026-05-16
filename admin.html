@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>쉼표학교 1기 지원자 관리</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Pretendard', 'Malgun Gothic', sans-serif;
+    background: #f0e9d6;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    background: #1a3a2e;
+    color: white;
+    padding: 20px 24px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 20px; color: #f4c842; }
+  .header .meta { font-size: 13px; color: #c8d0c6; }
+  .header .meta strong { color: #f4c842; }
+
+  /* DASHBOARD */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border-left: 4px solid #1a3a2e;
+  }
+  .stat-card.pass { border-left-color: #4a7c4a; }
+  .stat-card.wait { border-left-color: #f4c842; }
+  .stat-card.fail { border-left-color: #c0c0c0; }
+  .stat-label { font-size: 12px; color: #888; font-weight: 600; }
+  .stat-num { font-size: 30px; font-weight: 800; color: #1a3a2e; margin-top: 4px; }
+  .stat-card.pass .stat-num { color: #4a7c4a; }
+  .stat-card.fail .stat-num { color: #888; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: white;
+    padding: 6px;
+    border-radius: 10px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: #888;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: #1a3a2e;
+    color: #f4c842;
+  }
+  .tab:not(.active):hover { background: #f0e9d6; }
+
+  /* TABLE */
+  .table-wrapper {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #faf6ec;
+    padding: 12px 10px;
+    text-align: left;
+    font-weight: 700;
+    color: #1a3a2e;
+    border-bottom: 2px solid #f0e9d6;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+  }
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #f0e9d6;
+    vertical-align: top;
+  }
+  tr:hover td { background: #faf6ec; }
+  .name { font-weight: 700; color: #1a3a2e; }
+  .email { font-size: 12px; color: #666; }
+  .age-status { font-size: 12px; color: #888; }
+  .pain {
+    font-size: 12px;
+    color: #c66a00;
+    max-width: 200px;
+  }
+  .goal {
+    font-size: 12px;
+    color: #4a7c4a;
+    max-width: 200px;
+  }
+  .why {
+    font-size: 12px;
+    color: #555;
+    max-width: 300px;
+    font-style: italic;
+  }
+
+  /* STATUS BADGES */
+  .status-cell { white-space: nowrap; }
+  .status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .status.pending { background: #fff5e0; color: #8a6500; }
+  .status.pass { background: #e0f0e0; color: #2a5a2a; }
+  .status.wait { background: #fff3cc; color: #8a6500; }
+  .status.fail { background: #f0f0f0; color: #666; }
+
+  /* MEMO */
+  .memo-input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #e0d8b8;
+    border-radius: 4px;
+    font-size: 12px;
+    background: #faf6ec;
+    font-family: inherit;
+  }
+  .memo-input:focus { outline: none; border-color: #1a3a2e; background: white; }
+
+  /* ACTIONS */
+  .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-pass { background: #4a7c4a; color: white; }
+  .btn-wait { background: #f4c842; color: #1a3a2e; }
+  .btn-fail { background: #c0c0c0; color: white; }
+  .btn:hover { opacity: 0.85; }
+
+  /* SCORE */
+  .score-input {
+    width: 50px;
+    padding: 4px;
+    border: 1px solid #e0d8b8;
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: center;
+    background: #faf6ec;
+  }
+
+  /* TOP BAR ACTIONS */
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .search {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #d0c8b0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    font-family: inherit;
+  }
+  .export-btn {
+    background: #1a3a2e;
+    color: #f4c842;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  /* DEMO NOTICE */
+  .demo-notice {
+    background: #fff5e0;
+    border: 1px solid #f4c842;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #8a6500;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+  .demo-notice strong { color: #c66a00; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #888;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div>
+      <h1>📋 쉼표학교 1기 지원자 관리</h1>
+      <div class="meta">2026 1기 · 모집기간 <strong>5/16 ~ 5/25</strong> · 정원 <strong>10명</strong></div>
+    </div>
+    <div class="meta" style="text-align:right;">
+      현재 <strong style="font-size:18px; color:#f4c842;">D-9</strong>
+    </div>
+  </div>
+
+  <div class="demo-notice">
+    <strong>⚠️ 데모 페이지</strong> · 가상 지원자 데이터 10명 시연용입니다.
+    실제 운영 시 <strong>구글폼 + 구글시트</strong>로 자동화 권장 (3분 설정, 무료).
+    이 페이지는 "이런 식으로 보일 거다" 미리보기용.
+  </div>
+
+  <!-- 통계 -->
+  <div class="dashboard">
+    <div class="stat-card">
+      <div class="stat-label">총 지원자</div>
+      <div class="stat-num">10</div>
+    </div>
+    <div class="stat-card pass">
+      <div class="stat-label">✓ 합격 예정</div>
+      <div class="stat-num">4</div>
+    </div>
+    <div class="stat-card wait">
+      <div class="stat-label">○ 보류 (대기)</div>
+      <div class="stat-num">3</div>
+    </div>
+    <div class="stat-card fail">
+      <div class="stat-label">✕ 탈락</div>
+      <div class="stat-num">3</div>
+    </div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <div class="tab active">📥 전체 (10)</div>
+    <div class="tab">✓ 합격 (4)</div>
+    <div class="tab">○ 보류 (3)</div>
+    <div class="tab">✕ 탈락 (3)</div>
+  </div>
+
+  <!-- 검색·내보내기 -->
+  <div class="top-actions">
+    <input type="text" class="search" placeholder="🔍 이름·이메일·키워드 검색...">
+    <button class="export-btn">📊 CSV 내보내기</button>
+  </div>
+
+  <!-- 표 -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>지원자</th>
+          <th>나이·상태</th>
+          <th>가장 힘든 것</th>
+          <th>12주 목표</th>
+          <th>왜 필요한가</th>
+          <th>점수</th>
+          <th>심사 메모</th>
+          <th>상태</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 합격 1 -->
+        <tr>
+          <td>
+            <div class="name">김OO</div>
+            <div class="email">kim***@gmail.com</div>
+          </td>
+          <td><div class="age-status">29세<br>퇴사 2개월</div></td>
+          <td class="pain">새벽 4시 취침 → 오후 2시 기상. 식사도 1일 1식.</td>
+          <td class="goal">이력서 + 면접 준비, 운동 습관</td>
+          <td class="why">혼자 의지로 캠스터디·다이어리 다 해봤는데 다 며칠 못 갔어요. 진짜 누가 옆에 있어야 할 것 같아요.</td>
+          <td><input type="text" class="score-input" value="9"></td>
+          <td><input type="text" class="memo-input" value="간절도 ↑, 회복 의지 명확"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status pass">✓ 합격</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 합격 2 -->
+        <tr>
+          <td>
+            <div class="name">박OO</div>
+            <div class="email">park***@naver.com</div>
+          </td>
+          <td><div class="age-status">33세<br>퇴사 4개월</div></td>
+          <td class="pain">사이드 프로젝트 시작했는데 진도 안 나감. 우울감 시작.</td>
+          <td class="goal">사이드 프로젝트 MVP 1개 완성</td>
+          <td class="why">혼자 하니까 미루기만 합니다. 같이 진도 공유할 사람들이 절실해요.</td>
+          <td><input type="text" class="score-input" value="8"></td>
+          <td><input type="text" class="memo-input" value="목표 구체, 결의 있음"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status pass">✓ 합격</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 합격 3 -->
+        <tr>
+          <td>
+            <div class="name">이OO</div>
+            <div class="email">lee***@daum.net</div>
+          </td>
+          <td><div class="age-status">26세<br>퇴사 1개월</div></td>
+          <td class="pain">집밖에 안 나간 지 2주. 가족이랑도 거의 말 안 함.</td>
+          <td class="goal">잘 자고 잘 먹기, 산책 습관</td>
+          <td class="why">우울증 진단받았는데 정신과만으로는 일상이 안 잡혀서요. 함께할 사람이 필요합니다.</td>
+          <td><input type="text" class="score-input" value="9"></td>
+          <td><input type="text" class="memo-input" value="회복형 목표 명확, 케어 필요"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status pass">✓ 합격</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 합격 4 -->
+        <tr>
+          <td>
+            <div class="name">최OO</div>
+            <div class="email">choi***@gmail.com</div>
+          </td>
+          <td><div class="age-status">31세<br>퇴사 3개월</div></td>
+          <td class="pain">"오늘 뭐 했지" 매일 자기 전에 후회. 자존감 바닥.</td>
+          <td class="goal">좋아하는 것 찾기, 작은 시도 5개</td>
+          <td class="why">탐색 단계인데 혼자선 뭐부터 시도해야 할지 모르겠어요. 다른 사람들 보면 자극받을 것 같아요.</td>
+          <td><input type="text" class="score-input" value="8"></td>
+          <td><input type="text" class="memo-input" value="탐색형, 다양한 자극 필요"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status pass">✓ 합격</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 보류 1 -->
+        <tr>
+          <td>
+            <div class="name">정OO</div>
+            <div class="email">jung***@hanmail.net</div>
+          </td>
+          <td><div class="age-status">34세<br>퇴사 1년</div></td>
+          <td class="pain">너무 오래 쉬어서 다시 시작이 무서움.</td>
+          <td class="goal">이력서 + 재취업 준비</td>
+          <td class="why">너무 늦었나 싶지만, 그래도 시도해보고 싶어요.</td>
+          <td><input type="text" class="score-input" value="7"></td>
+          <td><input type="text" class="memo-input" value="장기 무업, 적응 가능한지 1:1 통화 확인 필요"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status wait">○ 보류</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 보류 2 -->
+        <tr>
+          <td>
+            <div class="name">강OO</div>
+            <div class="email">kang***@gmail.com</div>
+          </td>
+          <td><div class="age-status">28세<br>퇴사 5개월</div></td>
+          <td class="pain">불안해서 결정 못 함. 그러는 사이 시간만 감.</td>
+          <td class="goal">대학원 vs 재취업 결정</td>
+          <td class="why">방향이 흔들려서 누구랑 같이 정리하고 싶어요.</td>
+          <td><input type="text" class="score-input" value="7"></td>
+          <td><input type="text" class="memo-input" value="진로 결정형, 자기탐구 시간 잘 활용 가능"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status wait">○ 보류</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 보류 3 -->
+        <tr>
+          <td>
+            <div class="name">윤OO</div>
+            <div class="email">yoon***@gmail.com</div>
+          </td>
+          <td><div class="age-status">30세<br>퇴사 6개월</div></td>
+          <td class="pain">통장은 괜찮은데 마음이 매일 무거움.</td>
+          <td class="goal">건강한 일상, 좋아하는 것 찾기</td>
+          <td class="why">정신과는 부담스러워서요. 좀 더 가벼운 케어가 필요해요.</td>
+          <td><input type="text" class="score-input" value="7"></td>
+          <td><input type="text" class="memo-input" value="회복형 + 탐색형 혼합, 적합도 ↑"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status wait">○ 보류</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 탈락 1 -->
+        <tr>
+          <td>
+            <div class="name">한OO</div>
+            <div class="email">han***@naver.com</div>
+          </td>
+          <td><div class="age-status">42세<br>퇴사 2개월</div></td>
+          <td class="pain">갱년기 우울감.</td>
+          <td class="goal">건강 회복</td>
+          <td class="why">SNS 보고 신청해봅니다.</td>
+          <td><input type="text" class="score-input" value="4"></td>
+          <td><input type="text" class="memo-input" value="연령 매칭 어려움 (20~30대 대상)"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status fail">✕ 탈락</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 탈락 2 -->
+        <tr>
+          <td>
+            <div class="name">조OO</div>
+            <div class="email">cho***@gmail.com</div>
+          </td>
+          <td><div class="age-status">22세<br>취준</div></td>
+          <td class="pain">취준 너무 힘들어요.</td>
+          <td class="goal">취업</td>
+          <td class="why">취준 동기 필요.</td>
+          <td><input type="text" class="score-input" value="3"></td>
+          <td><input type="text" class="memo-input" value="취준생 대상 아님, 2기 안내"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status fail">✕ 탈락</span>
+            </div>
+          </td>
+        </tr>
+        <!-- 탈락 3 -->
+        <tr>
+          <td>
+            <div class="name">서OO</div>
+            <div class="email">seo***@gmail.com</div>
+          </td>
+          <td><div class="age-status">29세<br>퇴사 3개월</div></td>
+          <td class="pain">.</td>
+          <td class="goal">.</td>
+          <td class="why">한번 해봅니다.</td>
+          <td><input type="text" class="score-input" value="2"></td>
+          <td><input type="text" class="memo-input" value="간절도 ↓, 답변 성의 부족"></td>
+          <td class="status-cell">
+            <div class="actions">
+              <span class="status fail">✕ 탈락</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <strong>쉼표학교 관리자</strong> · 본 페이지는 시뮬레이션 데모입니다.<br>
+    실제 운영: 구글폼·Tally → 구글시트 자동 연동 (가장 빠르고 무료)
+  </div>
+
+</div>
+
+</body>
+</html>
